@@ -4,6 +4,9 @@ localDir="/Users/$USER/Pictures/BingWallpaper"
 log="$localDir/log.log"
 # today: 0, yesterday: 1, tomorrow: -1
 daysBefore=0
+if [[ ! -z $1 ]]; then
+  daysBefore=$1
+fi
 filenameRegex=".*"$(date -v"-${daysBefore}d" "+%Y-%m-%d")".*jpg"
 bingDailyUrl="http://www.bing.com/HPImageArchive.aspx?format=xml&idx=$daysBefore&n=1&mkt=zh-CN"
 
@@ -13,7 +16,7 @@ if [ ! -n "$findResult" ]; then
     imgurl=$(expr "$(curl -L $bingDailyUrl)" : ".*<url>\(.*\)</url>")
     imgurl=${imgurl/1920x1080/UHD}
     filename=$(expr "$imgurl" : ".*id=OHR.\(.*\)&amp;rf")
-    echo $filename
+    echo $(date -v"-${daysBefore}d" "+%Y-%m-%d")-$filename
     localpath="$localDir/$(date -v"-${daysBefore}d" "+%Y-%m-%d")-$filename"
     curl -o $localpath $baseUrl$imgurl
     osascript -e "                              \
@@ -22,7 +25,7 @@ if [ ! -n "$findResult" ]; then
                 set picture to \"$localpath\""
     osascript -e "display notification \"$filename Downloaded\" with title \"BingWallpaper\""
     copyright=$(expr "$(curl -L $bingDailyUrl)" : ".*<copyright>\(.*\)</copyright>")
-    echo "$(date +"%Y-%m-%d %H:%M:%S") Downloaded $filename" >> $log
+    echo "$(date +"%Y-%m-%d %H:%M:%S") Downloaded $(date -v"-${daysBefore}d" "+%Y-%m-%d")-$filename" >> $log
     echo "$copyright" >> $log
 else
     echo "$(date +"%Y-%m-%d %H:%M:%S") Exist" >> $log
